@@ -1,0 +1,7 @@
+puzzle_input := read().lines filter len map int;
+
+part1 := puzzle_input.frequencies.items.sort (>=< on second) map first take 3 then product;
+print("part 1: " $ part1);
+
+part2 := puzzle_input.frequencies.items.sort (<=> on second) map first take 3 then product;
+print("part 2: " $ part2);
