@@ -1,0 +1,19 @@
+colors := "roygbv";
+puzzle_input := read().strip map (colors locate);
+
+distanceTraveled := \src, dst -> src + if ((src % 6) == dst) 6 else ((dst - src) %% 6);
+
+print("part 1: ", puzzle_input fold distanceTraveled);
+
+freqs := puzzle_input.frequencies;
+
+pos := 0;
+newstr := "";
+for (_ <- puzzle_input) (
+  pos = freqs.items filter second map ((pos distanceTraveled) on first) then max;
+  freqs[pos % 6] -= 1;
+  newstr $= colors !% pos;
+);
+print("part 2: ", pos);
+# print(newstr, pos);
+assert((freqs.items filter second) == []);
