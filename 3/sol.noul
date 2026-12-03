@@ -1,0 +1,56 @@
+puzzle_input := read().lines filter len;
+width := puzzle_input[0].len;
+height := puzzle_input.len;
+
+square_sized := \l -> [V(0, 0), V(0, l), V(l, 0), V(l, l)];
+
+squares := 1 til width map square_sized;
+
+positions := {};
+for ([y, line] <- enumerate puzzle_input) for ([x, cell] <- enumerate line) (
+  if (cell == "#") positions |.= V(y, x);
+);
+
+superset := \a, b -> b all (a contains);
+
+sqcount := 0;
+for (v <- positions) (
+    maxsz := min(width - v[1], height - v[0]) - 1;
+    for (sq <- squares take maxsz) (
+      if (positions superset (sq map (v +))) sqcount += 1;
+   );
+);
+
+print("part 1: " $ sqcount);
+
+square_sized_rot := \l, r -> [V(0, 0), V(r, l - r), V(l-r, 0 - r), V(l, l-r - r)];
+
+squares_r := 1 til width map (\w -> 0 til w map (w square_sized_rot));
+
+
+sqcount2 := 0;
+for (v <- positions) (
+  # maxsz := min(width - x, height - y);
+  for (sqs <- squares_r) (
+    for (sq <- sqs) (
+      if (positions superset (sq map (v +))) (
+        sqcount2 += 1;
+      );
+    );
+  );
+);
+
+print("part 2: " $ sqcount2);
+
+
+
+showgrid := \g -> (
+  for (y <- 0 til height) (
+    for (x <- 0 til width) (
+      if (g contains V(y, x)) (echo("#");)
+      else (echo(".");)
+    );
+    echo "\n";
+  );
+  echo "\n\n";
+);
