@@ -1,0 +1,20 @@
+puzzle_input := read().lines filter len;
+
+
+prints := \barcode, n -> (
+  prospect := "?" $* n;
+  for (g <- barcode group n) (
+    for (i, char <- enumerate g) (
+      if (prospect[i] == "?") prospect[i] = char;
+      if (char == "?") continue;
+      if (prospect[i] != char) return false;
+    );
+  );
+  return true;
+);
+
+longest_print := \barcode -> (1 to barcode.len find? (barcode prints));
+
+print("part 1: " $ (puzzle_input sum longest_print));
+
+print("part 2: " $ (puzzle_input join "" then longest_print));
