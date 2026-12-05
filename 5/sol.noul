@@ -1,0 +1,37 @@
+puzzle_input := read().strip split " " map (_[1:-1]);
+
+int_ := \x -> if (x == "") 0 else x.int;
+
+comp := \op -> (
+  if (op == "oct") return (str_radix 8);
+  if (op == "bksp") return freeze (\x -> str(x)[:-1]);
+  switch (op search "^(\\d)->(\\d)$")
+  case [_,a,b] -> (return freeze (\x -> str(x).replace(a,b));)
+  case (null) -> (
+    if (op =~ "^\\d$") return freeze (\x -> (x.str $ op));
+    if (op =~ "^/\\d$") return (// (str(op)[1:].int));
+    return eval(op);
+  );
+);
+
+puzzle_ops := puzzle_input map comp map (>>> int_);
+
+run := \max_steps -> (
+  seen := {};
+  queue := [[max_steps, 0]];
+  
+  while (queue) (
+    budget, n := remove queue[0];
+    if (seen contains n) continue;
+    seen |.= n;
+    if (budget == 0) continue;
+    for (nn <- puzzle_ops map (<. n)) (
+      if (nn.str.len > 4) continue;
+      if (nn not_in seen) queue +.= [budget - 1, nn]
+    );
+  );
+  return seen.sum;
+);
+
+print("part 1: " $ run(3));
+print("part 2: " $ run(-1));
